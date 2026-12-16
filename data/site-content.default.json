@@ -51,6 +51,56 @@
   },
   "collections": [
     {
+      "id": "hrejme-se-v-jemnosti",
+      "slug": "hrejme-se-v-jemnosti",
+      "name": "Hřejme se v jemnosti",
+      "intro": "",
+      "coverImage": "/assets/Barbie.webp",
+      "published": true,
+      "models": [
+        {
+          "id": "barbie",
+          "slug": "barbie",
+          "name": "Barbie",
+          "description": "",
+          "coverImage": "/assets/Barbie.webp",
+          "images": [
+            "/assets/Barbie.webp"
+          ]
+        },
+        {
+          "id": "boucle-bleu",
+          "slug": "boucle-bleu",
+          "name": "Boucle bleu",
+          "description": "",
+          "coverImage": "/assets/Boucle_bleu.webp",
+          "images": [
+            "/assets/Boucle_bleu.webp"
+          ]
+        },
+        {
+          "id": "boucle-fuchsia",
+          "slug": "boucle-fuchsia",
+          "name": "Boucle fuchsia",
+          "description": "",
+          "coverImage": "/assets/Boucle_fuchsia.webp",
+          "images": [
+            "/assets/Boucle_fuchsia.webp"
+          ]
+        },
+        {
+          "id": "nuit-bleue",
+          "slug": "nuit-bleue",
+          "name": "Nuit bleue",
+          "description": "",
+          "coverImage": "/assets/Nuit_bleue.webp",
+          "images": [
+            "/assets/Nuit_bleue.webp"
+          ]
+        }
+      ]
+    },
+    {
       "id": "vstupme-do-zare",
       "slug": "vstupme-do-zare",
       "name": "Vstupme do záře",
