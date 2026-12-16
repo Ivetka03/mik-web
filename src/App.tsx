@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { LegalPage, privacyPolicy, termsOfService } from "./legal";
 import mikLogoMask from "./assets/mik-logo-mask.png";
-import { CollectionsIndex, ModelGallery } from "./collections";
+import { CollectionsIndex, ModelCoverRow, ModelGallery } from "./collections";
 import { getCollectionBySlug, getModelBySlug } from "./content/collections";
 import { publishedCollections } from "./content/site";
 import { useSiteContent } from "./content/SiteContent";
@@ -761,27 +761,7 @@ export default function App() {
                     </p>
                   ) : null}
                 </div>
-                <div className="mx-auto grid w-full max-w-[1040px] grid-cols-3 gap-2 sm:gap-6 md:gap-8">
-                  {collection.models.map((model) => (
-                    <a
-                      key={model.id}
-                      href={`#kolekce/${collection.slug}/${model.slug}`}
-                      className="group relative aspect-[9/16] overflow-hidden border border-[#c3a06b] bg-black"
-                    >
-                      {model.coverImage ? (
-                        <img
-                          alt={model.name}
-                          className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.07]"
-                          src={model.coverImage}
-                        />
-                      ) : (
-                        <p className="absolute inset-0 flex items-center justify-center px-3 font-['Manrope:SemiBold'] text-[11px] tracking-[2px] uppercase text-[#e6d4ae]/40 text-center">
-                          Připravujeme
-                        </p>
-                      )}
-                    </a>
-                  ))}
-                </div>
+                <ModelCoverRow collection={collection} />
               </article>
             ))}
           </div>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import mikLogoMask from "./assets/mik-logo-mask.png";
 import {
   getModelGallery,
@@ -14,6 +14,108 @@ const goldSurface = {
   backgroundImage:
     "linear-gradient(115deg, rgba(255,247,217,0) 16%, rgba(255,250,229,0.22) 50%, rgba(255,247,217,0) 84%)",
 };
+
+const SOFT_COLLECTION_ID = "hrejme-se-v-jemnosti";
+const ROW_SIZE = 3;
+
+function RowChevron({ direction }: { direction: "left" | "right" }) {
+  const path = direction === "left" ? "M18 4 L6 24 L18 44" : "M6 4 L18 24 L6 44";
+  return (
+    <svg viewBox="0 0 24 48" className="h-10 w-5" fill="none" aria-hidden="true">
+      <path d={path} stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ThreeAcross({
+  length,
+  render,
+}: {
+  length: number;
+  render: (index: number) => ReactNode;
+}) {
+  const [start, setStart] = useState(0);
+  const maxStart = Math.max(0, length - ROW_SIZE);
+  useEffect(() => {
+    setStart((current) => Math.min(current, maxStart));
+  }, [maxStart]);
+  const visible = Math.min(ROW_SIZE, length);
+  const indexes = Array.from({ length: visible }, (_, offset) => start + offset);
+
+  return (
+    <div className={`relative mx-auto w-full max-w-[1040px] ${length > ROW_SIZE ? "px-10 sm:px-12" : ""}`}>
+      {length > ROW_SIZE ? (
+        <button
+          type="button"
+          aria-label="Předchozí fotografie"
+          disabled={start === 0}
+          onClick={() => setStart((value) => Math.max(0, value - 1))}
+          className="absolute left-0 top-1/2 z-10 flex h-14 w-10 -translate-y-1/2 items-center justify-center text-[#c3a06b] transition-colors enabled:hover:text-[#e6d4ae] disabled:opacity-30"
+        >
+          <RowChevron direction="left" />
+        </button>
+      ) : null}
+      <div className="grid grid-cols-3 gap-2 sm:gap-6 md:gap-8">
+        {indexes.map((index) => (
+          <div key={index} className="min-w-0">
+            {render(index)}
+          </div>
+        ))}
+      </div>
+      {length > ROW_SIZE ? (
+        <button
+          type="button"
+          aria-label="Další fotografie"
+          disabled={start >= maxStart}
+          onClick={() => setStart((value) => Math.min(maxStart, value + 1))}
+          className="absolute right-0 top-1/2 z-10 flex h-14 w-10 -translate-y-1/2 items-center justify-center text-[#c3a06b] transition-colors enabled:hover:text-[#e6d4ae] disabled:opacity-30"
+        >
+          <RowChevron direction="right" />
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function ModelCoverLink({ collection, model }: { collection: Collection; model: FashionModel }) {
+  return (
+    <a
+      href={`#kolekce/${collection.slug}/${model.slug}`}
+      className="group relative block aspect-[9/16] overflow-hidden border border-[#c3a06b] bg-black"
+    >
+      {model.coverImage ? (
+        <img
+          alt={model.name}
+          className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.07]"
+          src={model.coverImage}
+        />
+      ) : (
+        <p className="absolute inset-0 flex items-center justify-center px-3 font-['Manrope:SemiBold'] text-[11px] tracking-[2px] uppercase text-[#e6d4ae]/40 text-center">
+          Připravujeme
+        </p>
+      )}
+    </a>
+  );
+}
+
+export function ModelCoverRow({ collection }: { collection: Collection }) {
+  if (collection.id !== SOFT_COLLECTION_ID) {
+    return (
+      <div className="mx-auto grid w-full max-w-[1040px] grid-cols-3 gap-2 sm:gap-6 md:gap-8">
+        {collection.models.map((model) => (
+          <ModelCoverLink key={model.id} collection={collection} model={model} />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <ThreeAcross
+      length={collection.models.length}
+      render={(index) => <ModelCoverLink collection={collection} model={collection.models[index]} />}
+    />
+  );
+}
 
 function setCollectionHash(collectionSlug: string, modelSlug?: string) {
   const hash = modelSlug ? `#kolekce/${collectionSlug}/${modelSlug}` : `#kolekce/${collectionSlug}`;
@@ -48,27 +150,7 @@ export function CollectionsIndex() {
                   </p>
                 ) : null}
               </div>
-              <div className="mx-auto grid w-full max-w-[1040px] grid-cols-3 gap-2 sm:gap-6 md:gap-8">
-                {collection.models.map((model) => (
-                  <a
-                    key={model.id}
-                    href={`#kolekce/${collection.slug}/${model.slug}`}
-                    className="group relative aspect-[9/16] overflow-hidden border border-[#c3a06b] bg-black"
-                  >
-                    {model.coverImage ? (
-                    <img
-                      alt={model.name}
-                      className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.07]"
-                      src={model.coverImage}
-                    />
-                    ) : (
-                      <p className="absolute inset-0 flex items-center justify-center px-3 font-['Manrope:SemiBold'] text-[11px] tracking-[2px] uppercase text-[#e6d4ae]/40 text-center">
-                        Připravujeme
-                      </p>
-                    )}
-                  </a>
-                ))}
-              </div>
+              <ModelCoverRow collection={collection} />
             </article>
           ))}
         </div>
@@ -305,6 +387,30 @@ export function ModelGallery({
               {model.name}
             </h2>
           </div>
+          {collection.id === SOFT_COLLECTION_ID ? (
+            <ThreeAcross
+              length={photosLength}
+              render={(photoIndex) => {
+                const src = photos[photoIndex];
+                return (
+                  <button
+                    type="button"
+                    className="group relative block aspect-[9/16] w-full overflow-hidden border border-[#c3a06b] bg-black cursor-pointer"
+                    onClick={() => openLightbox(photoIndex)}
+                    aria-label={`Zvětšit fotografii ${photoIndex + 1} z ${photosLength}`}
+                  >
+                    {src ? (
+                      <img
+                        alt={`${model.name} — fotografie ${photoIndex + 1} z ${photosLength}`}
+                        className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
+                        src={src}
+                      />
+                    ) : null}
+                  </button>
+                );
+              }}
+            />
+          ) : (
           <div className="mx-auto flex w-full max-w-[1440px] flex-wrap justify-center gap-1 sm:gap-2">
             {photos.map((src, photoIndex) => (
               <button
@@ -324,6 +430,7 @@ export function ModelGallery({
               </button>
             ))}
           </div>
+          )}
         </div>
       </div>
 
